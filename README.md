@@ -6,7 +6,7 @@ A professional, beginner-friendly computer vision project that detects hand move
 
 ## Project Description
 
-This project uses **MediaPipe** and **OpenCV** to track hand landmarks through a webcam and detect both directional movements (LEFT, RIGHT, UP, DOWN) and hand gestures (Open Hand, Fist, Thumbs Up, Peace Sign). It features a polished UI with FPS counter, movement history, and screenshot capability.
+This project uses **MediaPipe** and **OpenCV** to track hand landmarks through a webcam and detect both directional movements (LEFT, RIGHT, UP, DOWN) and hand gestures (Open Hand, Fist, Thumbs Up, Thumbs Down, Peace Sign). It features a polished UI with FPS counter, movement history, screenshot capability, and **gesture-based computer control** (volume, media playback). All gesture actions include deliberate hold requirements and cooldowns for safety.
 
 Designed as an impressive yet easy-to-understand mini-project for college students learning computer vision and Python.
 
@@ -16,8 +16,14 @@ Designed as an impressive yet easy-to-understand mini-project for college studen
 
 - **Real-time Hand Detection** using webcam with MediaPipe
 - **Directional Movement Detection**: LEFT, RIGHT, UP, DOWN
-- **Gesture Recognition**: Open Hand, Fist, Thumbs Up, Peace Sign
-- **Professional UI**: Clean title, status indicators, color-coded display
+- **Gesture Recognition**: Open Hand, Fist, Thumbs Up, Thumbs Down, Peace Sign
+- **Gesture-Based Screenshot**: Hold Open Hand for 0.5s to auto-capture screenshot (with 3s cooldown)
+- **Gesture-Based Computer Control**: 
+  - Thumbs Up → Volume Up
+  - Thumbs Down → Volume Down
+  - Peace Sign → Play/Pause Media
+  - All actions require 0.5s hold + 2s cooldown for deliberate, safe control
+- **Professional UI**: Clean title, status indicators, color-coded display, hold progress bar
 - **FPS Counter**: Real-time frames per second display
 - **Movement History**: Shows last 5 detected movements
 - **Screenshot Feature**: Press 'S' to save current frame to screenshots folder
@@ -36,6 +42,7 @@ Designed as an impressive yet easy-to-understand mini-project for college studen
 | **OpenCV (cv2)** | Webcam access, image processing, display |
 | **MediaPipe** | Hand landmark detection (21 points) |
 | **NumPy** | Numerical operations |
+| **pyautogui** | Cross-platform computer control (volume, media) |
 | **OS / Time / Collections** | File handling, timing, data structures |
 
 ---
@@ -50,7 +57,9 @@ Designed as an impressive yet easy-to-understand mini-project for college studen
 6. **Movement Detection**: Compares smoothed position with previous frame
 7. **Threshold & Cooldown**: Movement must exceed 25 pixels + cooldown to prevent spam
 8. **Gesture Detection**: Analyzes finger extension states (tip vs PIP joint positions)
-9. **Display**: Shows landmarks, status, gesture, movement, FPS, and history on screen
+9. **Gesture Actions**: Detects deliberate holds (0.5s) for safe computer control (volume, media, screenshots)
+10. **Cooldown Management**: Prevents action spam with per-gesture cooldown timers
+11. **Display**: Shows landmarks, status, gesture, movement, FPS, hold progress, cooldowns, and history on screen
 
 ---
 
@@ -63,7 +72,8 @@ hand movement detector/
 ├── requirements.txt            # Python dependencies
 ├── README.md                   # This file
 └── screenshots/                # Created automatically for saved screenshots
-    └── hand_detection_YYYYMMDD_HHMMSS.jpg
+    ├── hand_detection_YYYYMMDD_HHMMSS.jpg   # Manual screenshots (Press 'S')
+    └── gesture_screenshot_YYYYMMDD_HHMMSS.jpg  # Gesture screenshots (Hold Open Hand)
 ```
 
 ---
@@ -113,6 +123,19 @@ A window titled "Hand Movement Detector" will open showing your webcam feed with
 
 ---
 
+## Gesture Controls (Hold for 0.5 seconds to activate)
+
+| Gesture | Action | Cooldown |
+|---------|--------|----------|
+| **Open Hand** (hold) | Auto-screenshot | 3 seconds |
+| **Thumbs Up** (hold) | Volume Up | 2 seconds |
+| **Thumbs Down** (hold) | Volume Down | 2 seconds |
+| **Peace Sign** (hold) | Play/Pause Media | 2 seconds |
+
+> **Safety Features**: All gesture actions require a deliberate 0.5-second hold and have cooldown periods to prevent accidental triggers. Actions are limited to safe, non-destructive system controls (volume, media).
+
+---
+
 ## Gesture Guide
 
 | Gesture | How to Perform |
@@ -120,6 +143,7 @@ A window titled "Hand Movement Detector" will open showing your webcam feed with
 | **Open Hand** | Extend all 5 fingers |
 | **Fist** | Close all fingers |
 | **Thumbs Up** | Extend only thumb, pointing upward |
+| **Thumbs Down** | Extend only thumb, pointing downward |
 | **Peace Sign** | Extend index and middle fingers, fold others |
 
 ---
@@ -132,24 +156,36 @@ When running successfully, you will see:
 2. **Hand Status**: 
    - Green "Hand Detected" when hand is visible
    - Red "No Hand Detected" when hand is not visible
-3. **Gesture Display**: "Gesture: [Open Hand / Fist / Thumbs Up / Peace Sign / Unknown]" (yellow when detected)
+3. **Gesture Display**: "Gesture: [Open Hand / Fist / Thumbs Up / Thumbs Down / Peace Sign / Unknown]" (yellow when detected)
 4. **Movement Direction**: Shows "LEFT", "RIGHT", "UP", "DOWN" or "No Movement Detected" (cyan when active)
 5. **FPS Counter**: Top-right corner showing real-time FPS
 6. **Movement History**: Last 5 movements listed on left side
-7. **Visual Elements**:
+7. **Gesture Hold Progress**: Green progress bar when holding a gesture for action
+8. **Cooldown Indicators**: Shows remaining cooldown time for screenshot/actions (top-right)
+9. **Visual Elements**:
    - Green dots and lines on hand (21 landmarks)
    - Red circle at wrist position
-8. **Instructions**: "Press 'q' to quit | Press 's' for screenshot" at bottom
+10. **Instructions**: Full gesture control guide at bottom
 
 ---
 
 ## Screenshots
 
 Screenshots are saved in the `screenshots/` folder with timestamped filenames:
+
+**Manual screenshots (Press 'S'):**
 ```
 screenshots/
 ├── hand_detection_20260115_143022.jpg
 ├── hand_detection_20260115_143045.jpg
+└── ...
+```
+
+**Gesture-based screenshots (Hold Open Hand):**
+```
+screenshots/
+├── gesture_screenshot_20260115_143100.jpg
+├── gesture_screenshot_20260115_143215.jpg
 └── ...
 ```
 
